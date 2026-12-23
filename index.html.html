@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f2f4f8">
+  <title>7桁ランダム検索</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 24px 14px; min-height: 100vh;
+      display: flex; justify-content: center; align-items: flex-start;
+      background: #f2f4f8; color: #202124;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    main {
+      width: 100%; max-width: 440px; margin-top: 24px;
+      padding: 26px 22px; background: #fff; border-radius: 20px;
+      box-shadow: 0 8px 28px rgba(0,0,0,.08);
+    }
+    h1 { margin: 0 0 8px; font-size: 24px; }
+    .sub { color: #5f6368; margin: 0; line-height: 1.6; }
+    .number {
+      margin: 28px 0 22px; padding: 22px 8px;
+      border-radius: 14px; background: #f6f8fc;
+      font-size: clamp(34px, 10vw, 44px); font-weight: 750;
+      letter-spacing: 5px; font-variant-numeric: tabular-nums;
+    }
+    button {
+      width: 100%; min-height: 52px; margin: 7px 0;
+      border: 0; border-radius: 12px; font-size: 16px;
+      font-weight: 650; cursor: pointer;
+    }
+    button:active { transform: scale(.99); }
+    .search { color: white; background: #1a73e8; }
+    .next { color: #202124; background: #e8edf5; }
+    .history-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-top: 26px;
+    }
+    h2 { margin: 0; font-size: 17px; }
+    .clear {
+      width: auto; min-height: 34px; margin: 0; padding: 6px 10px;
+      background: transparent; color: #5f6368; font-size: 13px;
+    }
+    ul { padding-left: 22px; margin-bottom: 0; text-align: left; }
+    li { padding: 5px 0; font-variant-numeric: tabular-nums; }
+    .empty { color: #80868b; font-size: 14px; text-align: left; }
+    .note { margin-top: 20px; color: #80868b; font-size: 12px; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>7桁ランダム検索</h1>
+    <p class="sub">ランダムな7桁の数字を生成して、Googleでネット検索しよう。</p>
+
+    <div class="number" id="number" aria-live="polite">0000000</div>
+
+    <button class="search" id="searchButton">Googleで検索</button>
+    <button class="next" id="nextButton">次の数字を生成</button>
+
+    <div class="history-head">
+      <h2>検索履歴（最新30件）</h2>
+      <button class="clear" id="clearButton">履歴を消去</button>
+    </div>
+    <ul id="history"></ul>
+    <p class="empty" id="emptyMessage">まだ検索履歴はありません。</p>
+
+    <p class="note">検索結果はGoogleで開きます。検索結果の内容や件数をこのページ内に表示する機能ではありません。</p>
+  </main>
+
+  <script>
+    const numberEl = document.getElementById("number");
+    const historyEl = document.getElementById("history");
+    const emptyEl = document.getElementById("emptyMessage");
+    let current = "";
+
+    function generate() {
+      // 先頭が0にならない7桁の数字を生成
+      current = String(Math.floor(Math.random() * 9000000) + 1000000);
+      numberEl.textContent = current;
+    }
+
+    function getHistory() {
+      try {
+        return JSON.parse(localStorage.getItem("sevenDigitSearchHistory") || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function saveHistory(value) {
+      const history = getHistory();
+      history.unshift(value);
+      localStorage.setItem(
+        "sevenDigitSearchHistory",
+        JSON.stringify(history.slice(0, 30))
+      );
+      showHistory();
+    }
+
+    function searchGoogle() {
+      if (!current) return;
+      saveHistory(current);
+      const url = "https://www.google.com/search?q=" + encodeURIComponent(current);
+      window.open(url, "_blank", "noopener");
+    }
+
+    function showHistory() {
+      const history = getHistory();
+      historyEl.replaceChildren();
+      emptyEl.style.display = history.length ? "none" : "block";
+
+      history.forEach(value => {
+        const li = document.createElement("li");
+        li.textContent = value;
+        historyEl.appendChild(li);
+      });
+    }
+
+    document.getElementById("searchButton").addEventListener("click", searchGoogle);
+    document.getElementById("nextButton").addEventListener("click", generate);
+    document.getElementById("clearButton").addEventListener("click", () => {
+      localStorage.removeItem("sevenDigitSearchHistory");
+      showHistory();
+    });
+
+    generate();
+    showHistory();
+  </script>
+</body>
+</html>
